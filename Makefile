@@ -122,6 +122,14 @@ ifneq ($(findstring -DPYCOIN,$(BASE_CXXFLAGS) $(CXXFLAGS)),)
 	MODULES += modules/pycoin/module.a
 endif
 
+ifneq ($(findstring -DMUSIG2_RUST,$(BASE_CXXFLAGS) $(CXXFLAGS)),)
+	MODULES += modules/musig2rust/module.a
+endif
+
+ifneq ($(findstring -DBTCEC_MUSIG2,$(BASE_CXXFLAGS) $(CXXFLAGS)),)
+	MODULES += modules/btcecmusig2/module.a
+endif
+
 ifeq ($(UNAME_S), Darwin)
 	LDFLAGS = -framework CoreFoundation -Wl,-ld_classic
 endif

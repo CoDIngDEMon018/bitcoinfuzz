@@ -119,6 +119,14 @@
 #include <modules/pycoin/module.h>
 #endif
 
+#ifdef MUSIG2_RUST
+#include <modules/musig2rust/module.h>
+#endif
+
+#ifdef BTCEC_MUSIG2
+#include <modules/btcecmusig2/module.h>
+#endif
+
 #ifdef CUSTOM_MUTATOR_BOLT12_OFFER
 #include <custommutator/mutators/bolt12_offer.h>
 #endif
