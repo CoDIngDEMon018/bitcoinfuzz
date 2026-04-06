@@ -881,6 +881,87 @@ void Driver::StumpModifyAddTarget(std::span<const uint8_t> buffer) const {
   }
 }
 
+void Driver::Musig2KeyAggTarget(std::span<const uint8_t> buffer) const {
+  FuzzedDataProvider provider(buffer.data(), buffer.size());
+
+  // Extract N compressed public keys (33 bytes each) from fuzz input.
+  // Require at least 2 keys for meaningful MuSig2 aggregation.
+  std::vector<std::vector<uint8_t>> pubkeys;
+  while (provider.remaining_bytes() >= 33 && pubkeys.size() < 16) {
+    pubkeys.push_back(provider.ConsumeBytes<uint8_t>(33));
+  }
+  if (pubkeys.size() < 2)
+    return;
+
+  std::optional<std::string> last_response{std::nullopt};
+  std::string last_module_name;
+
+  for (auto &module : modules) {
+    std::optional<std::string> res{module.second->musig2_key_agg(pubkeys)};
+    if (!res.has_value())
+      continue;
+    if (last_response.has_value()) {
+      if (*res != *last_response) {
+        std::cout << "MuSig2 key aggregation failed" << std::endl;
+        std::cout << "Module: " << module.first << std::endl;
+        std::cout << "Result: " << *res << std::endl;
+        std::cout << "Module: " << last_module_name << std::endl;
+        std::cout << "Result: " << *last_response << std::endl;
+      }
+      assert(*res == *last_response);
+    }
+    last_response = res.value();
+    last_module_name = module.first;
+  }
+}
+
+void Driver::Musig2SignVerifyTarget(std::span<const uint8_t> buffer) const {
+  FuzzedDataProvider provider(buffer.data(), buffer.size());
+
+  // Need at least: 32 bytes nonce_seed + 2*32 bytes privkeys + 1 byte message
+  // = 97 bytes minimum
+  if (buffer.size() < 97)
+    return;
+
+  // Extract nonce seed (32 bytes) for deterministic nonce derivation
+  std::vector<uint8_t> nonce_seed = provider.ConsumeBytes<uint8_t>(32);
+
+  // Extract N private keys (32 bytes each). Cap at 16 signers.
+  std::vector<std::vector<uint8_t>> privkeys;
+  while (provider.remaining_bytes() > 32 && privkeys.size() < 16) {
+    privkeys.push_back(provider.ConsumeBytes<uint8_t>(32));
+  }
+  if (privkeys.size() < 2)
+    return;
+
+  // Remaining bytes are the message
+  std::vector<uint8_t> message = provider.ConsumeRemainingBytes<uint8_t>();
+  if (message.empty())
+    return;
+
+  std::optional<std::string> last_response{std::nullopt};
+  std::string last_module_name;
+
+  for (auto &module : modules) {
+    std::optional<std::string> res{
+        module.second->musig2_sign_verify(privkeys, message, nonce_seed)};
+    if (!res.has_value())
+      continue;
+    if (last_response.has_value()) {
+      if (*res != *last_response) {
+        std::cout << "MuSig2 sign+verify failed" << std::endl;
+        std::cout << "Module: " << module.first << std::endl;
+        std::cout << "Result: " << *res << std::endl;
+        std::cout << "Module: " << last_module_name << std::endl;
+        std::cout << "Result: " << *last_response << std::endl;
+      }
+      assert(*res == *last_response);
+    }
+    last_response = res.value();
+    last_module_name = module.first;
+  }
+}
+
 void Driver::Run(const uint8_t *data, const size_t size,
                  const std::string &target) const {
   std::span<const uint8_t> buffer{data, size};
@@ -942,6 +1023,10 @@ void Driver::Run(const uint8_t *data, const size_t size,
     this->DecodeOnionTarget(buffer);
   } else if (target == "stump_modify_add") {
     this->StumpModifyAddTarget(buffer);
+  } else if (target == "musig2_key_agg") {
+    this->Musig2KeyAggTarget(buffer);
+  } else if (target == "musig2_sign_verify") {
+    this->Musig2SignVerifyTarget(buffer);
   } else {
     std::cout << "Target not defined!" << std::endl;
     assert(false);
@@ -949,3 +1034,4 @@ void Driver::Run(const uint8_t *data, const size_t size,
 };
 
 } // namespace bitcoinfuzz
+
