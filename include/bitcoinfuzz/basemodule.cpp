@@ -162,4 +162,16 @@ std::optional<std::string> BaseModule::stump_modify_add(
   return std::nullopt;
 }
 
+std::optional<std::string> BaseModule::musig2_key_agg(
+    const std::vector<std::vector<uint8_t>> & /*pubkeys*/) const {
+  return std::nullopt;
+}
+
+std::optional<std::string> BaseModule::musig2_sign_verify(
+    const std::vector<std::vector<uint8_t>> & /*privkeys*/,
+    std::span<const uint8_t> /*message*/,
+    std::span<const uint8_t> /*nonce_seed*/) const {
+  return std::nullopt;
+}
+
 } // namespace bitcoinfuzz

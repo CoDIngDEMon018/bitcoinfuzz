@@ -80,6 +80,21 @@ public:
   virtual std::optional<std::string>
   stump_modify_add(const std::vector<std::vector<uint8_t>> &add_hashes) const;
 
+  // MuSig2: aggregate N public keys into a single combined public key.
+  // Returns hex-encoded compressed aggregated public key, or nullopt.
+  virtual std::optional<std::string>
+  musig2_key_agg(const std::vector<std::vector<uint8_t>> &pubkeys) const;
+
+  // MuSig2: full sign+verify round-trip with deterministic nonces.
+  // privkeys: N 32-byte private keys (one per signer)
+  // message: the message to sign
+  // nonce_seed: 32 bytes used to derive deterministic nonces
+  // Returns hex-encoded 64-byte Schnorr signature, or nullopt.
+  virtual std::optional<std::string>
+  musig2_sign_verify(const std::vector<std::vector<uint8_t>> &privkeys,
+                     std::span<const uint8_t> message,
+                     std::span<const uint8_t> nonce_seed) const;
+
   virtual ~BaseModule() noexcept;
 };
 } // namespace bitcoinfuzz
