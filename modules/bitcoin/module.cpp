@@ -11,6 +11,7 @@ const TranslateFn G_TRANSLATION_FUN{nullptr};
 #include "consensus/tx_check.h"
 #include "consensus/validation.h"
 #include "core_io.h"
+#include "crypto/aes.h"
 #include "descriptor.h"
 #include "key.h"
 #include "key_io.h"
@@ -660,6 +661,25 @@ Bitcoin::bip32_deserialize_extended_key(std::span<const uint8_t> buffer) const {
   } catch (...) {
     return "INVALID";
   }
+}
+
+std::optional<std::vector<uint8_t>>
+Bitcoin::aes256_cbc_encrypt(std::span<const uint8_t> key,
+                            std::span<const uint8_t> iv,
+                            std::span<const uint8_t> plaintext) const {
+  if (key.size() != 32 || iv.size() != 16 || plaintext.size() % 16 != 0) {
+    return std::nullopt;
+  }
+
+  std::vector<uint8_t> ciphertext(plaintext.size());
+  AES256CBCEncrypt enc(key.data(), iv.data(), /*pad=*/false);
+  int bytes_written = enc.Encrypt(plaintext.data(), static_cast<int>(plaintext.size()), ciphertext.data());
+  
+  if (bytes_written != static_cast<int>(plaintext.size())) {
+      return std::nullopt;
+  }
+
+  return ciphertext;
 }
 
 } // namespace module

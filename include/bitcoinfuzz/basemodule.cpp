@@ -162,4 +162,11 @@ std::optional<std::string> BaseModule::stump_modify_add(
   return std::nullopt;
 }
 
+std::optional<std::vector<uint8_t>>
+BaseModule::aes256_cbc_encrypt(std::span<const uint8_t> key,
+                               std::span<const uint8_t> iv,
+                               std::span<const uint8_t> plaintext) const {
+  return std::nullopt;
+}
+
 } // namespace bitcoinfuzz

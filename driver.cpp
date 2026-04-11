@@ -950,10 +950,45 @@ void Driver::Run(const uint8_t *data, const size_t size,
     this->DecodeOnionTarget(buffer);
   } else if (target == "stump_modify_add") {
     this->StumpModifyAddTarget(buffer);
+  } else if (target == "aes256_cbc_encrypt") {
+    this->Aes256CbcEncryptTarget(buffer);
   } else {
     std::cout << "Target not defined!" << std::endl;
     assert(false);
   }
 };
+
+void Driver::Aes256CbcEncryptTarget(std::span<const uint8_t> buffer) const {
+  if (buffer.size() < 32 + 16 + 16) return;
+
+  std::span<const uint8_t> key      = buffer.subspan(0, 32);
+  std::span<const uint8_t> iv       = buffer.subspan(32, 16);
+  std::span<const uint8_t> raw_data = buffer.subspan(48);
+
+  size_t aligned_len = raw_data.size() & ~size_t{0xF};
+  if (aligned_len == 0) return;
+
+  std::span<const uint8_t> plaintext = raw_data.subspan(0, aligned_len);
+
+  std::optional<std::vector<uint8_t>> last_response{std::nullopt};
+  std::string last_module_name;
+
+  for (auto &module : modules) {
+    std::optional<std::vector<uint8_t>> res{
+        module.second->aes256_cbc_encrypt(key, iv, plaintext)};
+    if (!res.has_value())
+      continue;
+    if (last_response.has_value()) {
+      if (*res != *last_response) {
+        std::cout << "Aes256CbcEncryptTarget failed" << std::endl;
+        std::cout << "Module: " << module.first << std::endl;
+        std::cout << "Module: " << last_module_name << std::endl;
+      }
+      assert(*res == *last_response);
+    }
+    last_response = res.value();
+    last_module_name = module.first;
+  }
+}
 
 } // namespace bitcoinfuzz

@@ -80,6 +80,11 @@ public:
   virtual std::optional<std::string>
   stump_modify_add(const std::vector<std::vector<uint8_t>> &add_hashes) const;
 
+  virtual std::optional<std::vector<uint8_t>>
+  aes256_cbc_encrypt(std::span<const uint8_t> key,
+                     std::span<const uint8_t> iv,
+                     std::span<const uint8_t> plaintext) const;
+
   virtual ~BaseModule() noexcept;
 };
 } // namespace bitcoinfuzz

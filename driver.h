@@ -49,5 +49,6 @@ public:
   void SchnorrVerifyTarget(std::span<const uint8_t> buffer) const;
   void DecodeOnionTarget(std::span<const uint8_t> buffer) const;
   void StumpModifyAddTarget(std::span<const uint8_t> buffer) const;
+  void Aes256CbcEncryptTarget(std::span<const uint8_t> buffer) const;
 };
 } // namespace bitcoinfuzz

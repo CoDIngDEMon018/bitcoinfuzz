@@ -401,3 +401,15 @@ services:
     env_file: .env
     volumes:
       - ./docker:/app/data
+
+  aes256_cbc_encrypt:
+    build:
+      context: .
+      tags:
+        - bitcoinfuzz:aes256_cbc_encrypt
+      args:
+        CXXFLAGS: "-DBITCOIN_CORE"
+        FUZZ: aes256_cbc_encrypt
+    env_file: .env
+    volumes:
+      - ./docker:/app/data
