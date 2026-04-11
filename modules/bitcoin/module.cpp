@@ -673,10 +673,11 @@ Bitcoin::aes256_cbc_encrypt(std::span<const uint8_t> key,
 
   std::vector<uint8_t> ciphertext(plaintext.size());
   AES256CBCEncrypt enc(key.data(), iv.data(), /*pad=*/false);
-  int bytes_written = enc.Encrypt(plaintext.data(), static_cast<int>(plaintext.size()), ciphertext.data());
-  
+  int bytes_written = enc.Encrypt(
+      plaintext.data(), static_cast<int>(plaintext.size()), ciphertext.data());
+
   if (bytes_written != static_cast<int>(plaintext.size())) {
-      return std::nullopt;
+    return std::nullopt;
   }
 
   return ciphertext;

@@ -959,14 +959,16 @@ void Driver::Run(const uint8_t *data, const size_t size,
 };
 
 void Driver::Aes256CbcEncryptTarget(std::span<const uint8_t> buffer) const {
-  if (buffer.size() < 32 + 16 + 16) return;
+  if (buffer.size() < 32 + 16 + 16)
+    return;
 
-  std::span<const uint8_t> key      = buffer.subspan(0, 32);
-  std::span<const uint8_t> iv       = buffer.subspan(32, 16);
+  std::span<const uint8_t> key = buffer.subspan(0, 32);
+  std::span<const uint8_t> iv = buffer.subspan(32, 16);
   std::span<const uint8_t> raw_data = buffer.subspan(48);
 
   size_t aligned_len = raw_data.size() & ~size_t{0xF};
-  if (aligned_len == 0) return;
+  if (aligned_len == 0)
+    return;
 
   std::span<const uint8_t> plaintext = raw_data.subspan(0, aligned_len);
 
